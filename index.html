@@ -2689,8 +2689,13 @@ khoiTaoBanDo();
 
   counter.up("tong-luot-truy-cap")
     .then(result => {
-      const total = Number(result.value);
-      if (!Number.isFinite(total) || total < 0) throw new Error("Phản hồi bộ đếm không hợp lệ");
+      // CounterAPI SDK V3 trả số liệu trong result.data.up_count.
+      // Giữ result.value để tương thích nếu CDN trả bản SDK cũ.
+      const rawTotal = result?.data?.up_count ?? result?.value;
+      const total = Number(rawTotal);
+      if (rawTotal === undefined || !Number.isFinite(total) || total < 0) {
+        throw new Error("CounterAPI trả về dữ liệu không đúng định dạng: " + JSON.stringify(result));
+      }
       countEl.textContent = new Intl.NumberFormat("vi-VN").format(total);
       statusEl.textContent = "Lượt truy cập toàn website";
       statusEl.classList.remove("error");
