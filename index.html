@@ -2677,32 +2677,26 @@ khoiTaoBanDo();
     © 2026 Bản đồ Ký ức – Dự án Nghiên cứu Khoa học Kỹ thuật. Phát triển vì cộng đồng và di sản Tây Nguyên.
   </div>
 </footer>
+<script src="https://cdn.jsdelivr.net/npm/counterapi/dist/counter.browser.min.js"></script>
 <script>
 (function () {
   const countEl = document.getElementById("visitorCount");
   const statusEl = document.getElementById("visitorStatus");
   if (!countEl || !statusEl) return;
 
-  // CounterAPI.dev: bộ đếm tập trung, dùng chung cho mọi khách truy cập.
-  const namespace = "bandokyuc-anhdrg";
-  const key = "tong-luot-truy-cap";
-  const endpoint = "https://api.counterapi.dev/v1/" +
-    encodeURIComponent(namespace) + "/" + encodeURIComponent(key) + "/up";
+  // CounterAPI V2 public counter: dùng chung số liệu trên mọi thiết bị.
+  const counter = new Counter({ workspace: "bandokyuc-anhdrg" });
 
-  fetch(endpoint, { method: "GET", cache: "no-store" })
-    .then(response => {
-      if (!response.ok) throw new Error("Counter service returned " + response.status);
-      return response.json();
-    })
-    .then(data => {
-      const total = Number(data.count);
-      if (!Number.isFinite(total) || total < 0) throw new Error("Invalid counter response");
+  counter.up("tong-luot-truy-cap")
+    .then(result => {
+      const total = Number(result.value);
+      if (!Number.isFinite(total) || total < 0) throw new Error("Phản hồi bộ đếm không hợp lệ");
       countEl.textContent = new Intl.NumberFormat("vi-VN").format(total);
       statusEl.textContent = "Lượt truy cập toàn website";
       statusEl.classList.remove("error");
     })
     .catch(error => {
-      console.error("Không thể tải bộ đếm lượt truy cập:", error);
+      console.error("Không thể cập nhật bộ đếm lượt truy cập:", error);
       countEl.textContent = "Chưa có dữ liệu";
       statusEl.textContent = "Bộ đếm tạm thời không khả dụng";
       statusEl.classList.add("error");
